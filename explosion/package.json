@@ -1,0 +1,23 @@
+{
+  "name": "explosionsansicht",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio",
+    "stills": "for f in 15 30 45 60 120; do remotion still Explosion out/still-$f.png --frame=$f; done",
+    "render": "remotion render Explosion out/explosion.mp4"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.547",
+    "@remotion/google-fonts": "^4.0.547",
+    "@remotion/three": "^4.0.547",
+    "@types/react": "^19.3.3",
+    "@types/three": "^0.187.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.547",
+    "three": "^0.170.0",
+    "typescript": "^7.0.2"
+  }
+}
