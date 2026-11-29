@@ -1,0 +1,27 @@
+{
+  "name": "pww-consult",
+  "version": "1.0.0",
+  "description": "Remotion-Videoprojekt",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.547",
+    "@types/react": "19.3.3",
+    "@types/web": "0.0.367",
+    "eslint": "9.39.5",
+    "typescript": "5.9.3"
+  }
+}
