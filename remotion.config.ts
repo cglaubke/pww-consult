@@ -6,3 +6,5 @@ import { Config } from "@remotion/cli/config";
 
 Config.setVideoImageFormat("jpeg");
 Config.setOverwriteOutput(true);
+// WebGL für @remotion/three
+Config.setChromiumOpenGlRenderer("angle");
