@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Projekt als Skizze zeichnen lassen | PWW Consult</title>
+<meta name="description" content="Lass dir dein KI-Projekt als handgezeichnete Skizze aufzeichnen: kostenloser Skill für Codex und Claude, mit Einrichtung und deutschem Startprompt.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✏️</text></svg>">
+<link rel="preconnect" href="https://rsms.me/">
+<link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f6f7f9;
+    --text: #1a1d23;
+    --muted: #6b7280;
+    --border: #e4e7ec;
+    --accent: #3b6fe0;
+    --accent-hover: #2f5cc4;
+    --code-bg: #f3f4f6;
+    --callout-bg: #f2f6ff;
+    --callout-border: #cfdcfb;
+    --warn-bg: #fff8eb;
+    --warn-border: #f6deaa;
+    --shadow: 0 1px 2px rgba(16,24,40,.06), 0 4px 16px rgba(16,24,40,.06);
+  }
+  [data-theme="dark"] {
+    --bg: #111317;
+    --bg-soft: #181b21;
+    --text: #e8eaee;
+    --muted: #9aa1ad;
+    --border: #2a2f38;
+    --accent: #5b8bff;
+    --accent-hover: #7aa1ff;
+    --code-bg: #1b1f26;
+    --callout-bg: #162036;
+    --callout-border: #263a63;
+    --warn-bg: #2a2214;
+    --warn-border: #4d3d1d;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+  body {
+    margin: 0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-feature-settings: "cv11", "ss01";
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.75;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+    transition: background .2s, color .2s;
+  }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--accent-hover); }
+
+  /* Header */
+  header.site {
+    position: sticky; top: 0; z-index: 20;
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    backdrop-filter: saturate(180%) blur(12px);
+    -webkit-backdrop-filter: saturate(180%) blur(12px);
+    border-bottom: 1px solid transparent;
+  }
+  header.site.scrolled { border-bottom-color: var(--border); }
+  .header-inner {
+    max-width: 1240px; margin: 0 auto; padding: 16px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .logo {
+    font-weight: 900; letter-spacing: .02em; line-height: 1.05;
+    text-decoration: none; color: var(--text); font-size: 20px; text-transform: uppercase;
+    display: flex; align-items: flex-start; gap: 6px;
+  }
+  .logo small { font-size: 8px; letter-spacing: .14em; font-weight: 700; margin-top: 3px; }
+  nav.pill {
+    display: flex; align-items: center;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    border-radius: 14px; padding: 6px; box-shadow: var(--shadow);
+  }
+  nav.pill a {
+    color: var(--text); text-decoration: none; font-size: 15px; font-weight: 500;
+    padding: 6px 16px; border-radius: 9px; position: relative;
+  }
+  nav.pill a + a::before {
+    content: ""; position: absolute; left: 0; top: 25%; bottom: 25%;
+    width: 1px; background: var(--border);
+  }
+  nav.pill a:hover { background: var(--bg); }
+  .header-actions { display: flex; align-items: center; gap: 16px; }
+  .icon-btn {
+    background: none; border: 0; color: var(--text); cursor: pointer;
+    width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center;
+  }
+  .icon-btn:hover { background: var(--bg-soft); }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .icon-moon { display: none; }
+  [data-theme="dark"] .icon-sun { display: none; }
+  [data-theme="dark"] .icon-moon { display: block; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: #fff; text-decoration: none; font-weight: 600;
+    font-size: 15px; padding: 12px 20px; border-radius: 10px; border: 0; cursor: pointer;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 35%, transparent);
+    transition: background .15s, transform .15s;
+  }
+  .btn:hover { background: var(--accent-hover); color: #fff; }
+  .btn:active { transform: scale(.98); }
+  @media (max-width: 960px) { nav.pill { display: none; } }
+  @media (max-width: 520px) { .header-actions .btn { display: none; } }
+
+  /* Article */
+  main { max-width: 748px; margin: 0 auto; padding: 32px 24px 96px; }
+  .hero-emoji { font-size: 60px; line-height: 1; margin: 8px 0 12px; }
+  h1 {
+    font-size: clamp(30px, 5vw, 42px); line-height: 1.15; letter-spacing: -.025em;
+    font-weight: 800; margin: 0 0 20px;
+  }
+  .meta { color: var(--muted); font-size: 15px; margin-bottom: 40px; }
+  h2 {
+    font-size: 27px; line-height: 1.25; letter-spacing: -.02em; font-weight: 750;
+    margin: 56px 0 16px;
+  }
+  h3 { font-size: 19px; margin: 32px 0 8px; }
+  p { margin: 0 0 18px; }
+  ul, ol { padding-left: 0; margin: 0 0 22px; }
+  ul.icons { list-style: none; }
+  ul.icons li { display: flex; gap: 12px; margin-bottom: 10px; }
+  ul.icons li > span:first-child { flex: none; width: 24px; text-align: center; }
+  ol.steps { list-style: none; counter-reset: s; }
+  ol.steps li {
+    counter-increment: s; position: relative; padding-left: 44px; margin-bottom: 14px;
+  }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 2px;
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--callout-bg); border: 1px solid var(--callout-border); color: var(--accent);
+    font-weight: 700; font-size: 14px; display: grid; place-items: center;
+  }
+  code {
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .88em;
+    background: var(--code-bg); padding: 2px 6px; border-radius: 5px;
+  }
+
+  .callout {
+    display: flex; gap: 14px; padding: 18px 22px; border-radius: 14px; margin: 28px 0;
+    background: var(--callout-bg); border: 1px solid var(--callout-border);
+  }
+  .callout.warn { background: var(--warn-bg); border-color: var(--warn-border); }
+  .callout .ico { font-size: 22px; line-height: 1.5; }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .toc { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; margin: 32px 0; }
+  .toc strong { display: block; margin-bottom: 6px; }
+  .toc ol { padding-left: 20px; margin: 0; }
+  .toc a { color: var(--text); text-decoration: none; }
+  .toc a:hover { color: var(--accent); }
+
+  /* Copy box */
+  .copybox {
+    border: 1px solid var(--border); border-radius: 14px; margin: 18px 0 30px;
+    background: var(--bg-soft); overflow: hidden; box-shadow: var(--shadow);
+  }
+  .copybox-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .copybox-head strong { font-size: 15px; }
+  .copybox-head em { font-style: normal; color: var(--muted); font-weight: 400; }
+  .copy-btn {
+    display: inline-flex; align-items: center; gap: 6px; flex: none;
+    font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+    background: var(--accent); color: #fff; border: 0; padding: 7px 14px; border-radius: 8px;
+    transition: background .15s;
+  }
+  .copy-btn:hover { background: var(--accent-hover); }
+  .copy-btn.done { background: #16a34a; }
+  .copy-btn svg { width: 15px; height: 15px; }
+  .copybox pre {
+    margin: 0; padding: 18px 20px; white-space: pre-wrap; word-wrap: break-word;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 14px; line-height: 1.65; max-height: 420px; overflow: auto;
+  }
+
+  /* Tabs */
+  .tabs { display: inline-flex; background: var(--bg-soft); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin: 8px 0 4px; }
+  .tabs button {
+    font: inherit; font-size: 15px; font-weight: 600; border: 0; cursor: pointer;
+    background: none; color: var(--muted); padding: 8px 18px; border-radius: 9px;
+  }
+  .tabs button[aria-selected="true"] { background: var(--bg); color: var(--text); box-shadow: var(--shadow); }
+  .tab-panel[hidden] { display: none; }
+
+  /* FAQ */
+  details {
+    border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px;
+    background: var(--bg); transition: background .15s;
+  }
+  details[open] { background: var(--bg-soft); }
+  summary {
+    cursor: pointer; list-style: none; padding: 16px 20px; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; font-size: 22px; font-weight: 400; color: var(--muted); transition: transform .2s; }
+  details[open] summary::after { transform: rotate(45deg); }
+  details > div { padding: 0 20px 16px; }
+  details > div p:last-child { margin-bottom: 0; }
+
+  .cta {
+    margin-top: 56px; padding: 32px; border-radius: 18px; text-align: center;
+    background: linear-gradient(135deg, var(--callout-bg), var(--bg-soft));
+    border: 1px solid var(--callout-border);
+  }
+  .cta h2 { margin-top: 0; }
+
+  footer.site { border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+  footer.site .header-inner { padding: 28px 24px; flex-wrap: wrap; }
+  footer.site a { color: var(--muted); text-decoration: none; margin-left: 18px; }
+  footer.site a:hover { color: var(--text); }
+
+  .progress { position: fixed; top: 0; left: 0; height: 3px; background: var(--accent); width: 0; z-index: 30; }
+</style>
+<script>
+  (function () {
+    var t = localStorage.getItem("theme");
+    if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = t;
+  })();
+</script>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="site" id="siteHeader">
+  <div class="header-inner">
+    <a class="logo" href="#">PWW<br>Consult <small>KI-Praxis</small></a>
+    <nav class="pill" aria-label="Hauptnavigation">
+      <a href="#">Über uns</a>
+      <a href="#">Leistungen</a>
+      <a href="#">Referenzen</a>
+      <a href="#">Ressourcen</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="themeToggle" aria-label="Farbschema wechseln">
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <a class="btn" href="#kontakt">Kontakt aufnehmen</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <article>
+    <div class="hero-emoji" aria-hidden="true">✏️</div>
+    <h1>Dein KI-Projekt als handgezeichnete Skizze: kostenloser Skill für Codex und Claude, mit deutschem Startprompt</h1>
+    <div class="meta">Von PWW Consult · Lesezeit ca. 8 Minuten</div>
+
+    <p>Mit KI ist schnell etwas gebaut, das läuft. Nur: Wie genau läuft es eigentlich? Welche Bausteine gibt es, in welcher Reihenfolge arbeiten sie, und was hängt wovon ab? Solange alles funktioniert, fragt niemand danach. Spätestens bei einem Fehler oder wenn eine neue Kollegin einsteigt, fehlt dieser Überblick.</p>
+    <p>Eine einfache Lösung: Die KI zeichnet das System selbst auf. Dafür gibt es einen frei verfügbaren Skill, also eine Anleitung, die deine KI liest und befolgt. Du gibst ihm dein Projekt, er arbeitet heraus, was in welcher Reihenfolge passiert, und macht daraus eine schlichte Handskizze. Hier findest du die Einrichtung für Codex und für Claude sowie fertige Startprompts auf Deutsch.</p>
+
+    <nav class="toc" aria-label="Inhalt">
+      <strong>Inhalt</strong>
+      <ol>
+        <li><a href="#ergebnis">Das bekommst du am Ende</a></li>
+        <li><a href="#voraussetzungen">Das brauchst du</a></li>
+        <li><a href="#skill">Was der Skill ist</a></li>
+        <li><a href="#installation">Installation</a></li>
+        <li><a href="#startprompt">Der Startprompt</a></li>
+        <li><a href="#einsatz">Wofür du die Skizze nutzt</a></li>
+        <li><a href="#stolperfallen">Stolperfallen</a></li>
+        <li><a href="#faq">Häufige Fragen</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="ergebnis">Das bekommst du am Ende</h2>
+    <ul class="icons">
+      <li><span>✅</span><span><strong>Handskizzen deines Projekts:</strong> weißer Hintergrund, schwarze Linien, ein paar farbige Notizen, deutsch beschriftet</span></li>
+      <li><span>✅</span><span><strong>Den Skill</strong> fertig installiert in Codex oder Claude</span></li>
+      <li><span>✅</span><span><strong>Vier Aufträge zum Kopieren:</strong> je eine Installation und ein Startprompt für Codex und Claude</span></li>
+      <li><span>✅</span><span><strong>Eine Einarbeitungshilfe:</strong> verständlich auch für Menschen ohne Technik-Hintergrund</span></li>
+    </ul>
+
+    <h2 id="voraussetzungen">Das brauchst du (und der eine Haken)</h2>
+    <div class="callout warn">
+      <div class="ico">⚠️</div>
+      <div><p><strong>Deine KI muss Bilder erzeugen können.</strong> Der Skill liefert nicht nur eine Beschreibung, sondern am Ende echte Bilder.</p></div>
+    </div>
+    <ul class="icons">
+      <li><span>🟢</span><span><strong>Codex (OpenAI)</strong> bringt die Bilderzeugung bereits mit. Ein zusätzliches Konto ist nicht nötig, Bilder belasten dein Nutzungslimit aber stärker als normale Anfragen.</span></li>
+      <li><span>🟡</span><span><strong>Claude</strong> erzeugt selbst keine Bilder. Hier schließt du einen Bilddienst an (z.&nbsp;B. per API oder MCP-Server), der pro Bild abrechnet.</span></li>
+      <li><span>💻</span><span><strong>Einen Computer</strong> mit der Codex-App oder der Claude-Desktop-App (Bereich „Code“)</span></li>
+      <li><span>📁</span><span><strong>Einen Projektordner,</strong> den die KI lesen darf: Website, Automatisierung oder eine Sammlung von Skills</span></li>
+      <li><span>❌</span><span><strong>Keine Programmierkenntnisse.</strong> Die KI richtet alles selbst ein, du kopierst nur die Aufträge.</span></li>
+    </ul>
+
+    <h2 id="skill">Was der Skill ist</h2>
+    <p>Der Skill heißt <strong>Ian Xiaohei Illustrations</strong> und liegt unter MIT-Lizenz kostenlos auf <a href="https://github.com/helloianneo/ian-xiaohei-illustrations" target="_blank" rel="noopener">GitHub</a>. Ursprünglich ist er dafür gedacht, Artikel zu bebildern: Er liest einen Text, findet die Kernaussagen und Abläufe, plant eine Bildliste und erzeugt 16:9-Zeichnungen mit schwarzer Linie auf Weiß und wenigen roten, orangen und blauen Akzenten. Eine kleine schwarze Figur spielt den Ablauf jeweils nach.</p>
+    <p>Der Kniff: Statt eines Artikels bekommt der Skill dein <strong>Projekt</strong>. Die KI liest den Ordner, versteht die Abläufe, und der Skill macht daraus die Bildidee. Das ist nicht der ursprüngliche Zweck, klappt aber gut, weil die KI den Ordner ohnehin lesen kann.</p>
+
+    <h2 id="installation">Installation</h2>
+    <p>Wähle deinen Weg:</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" aria-controls="tab-codex" id="t-codex">Codex</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-claude" id="t-claude">Claude</button>
+    </div>
+
+    <section class="tab-panel" id="tab-codex" role="tabpanel" aria-labelledby="t-codex">
+      <h3>Weg A: Codex (der direkte Weg)</h3>
+      <p>Der Skill ist für Codex geschrieben und nutzt dessen eingebautes Bildwerkzeug. Entsprechend wenig ist zu tun.</p>
+      <ol class="steps">
+        <li>Öffne <strong>Codex</strong> (App oder Terminal) und melde dich an.</li>
+        <li>Wähle den Projektordner, der gezeichnet werden soll.</li>
+        <li>Kopiere den Installationsauftrag und schick ihn ab.</li>
+        <li>Taucht der Skill nicht gleich auf, starte Codex einmal neu.</li>
+        <li>Weiter mit dem <a href="#startprompt">Startprompt</a>.</li>
+      </ol>
+      <div class="copybox">
+        <div class="copybox-head"><strong>Installationsauftrag für Codex</strong><button class="copy-btn">Kopieren</button></div>
+<pre>Installiere mir bitte den kostenlosen Skill „ian-xiaohei-illustrations“ aus dem GitHub-Repository https://github.com/helloianneo/ian-xiaohei-illustrations.
+
+Benötigt wird nur der Unterordner „ian-xiaohei-illustrations“ (mit der Datei SKILL.md sowie den Ordnern „references“ und „assets“). Kopiere genau diesen Unterordner in meinen persönlichen Skill-Ordner, damit der Skill in jedem Projekt verfügbar ist.
+
+Wichtig: Führe nichts aus dem Repository aus, kopiere nur die Dateien. Erkläre vor jedem Schritt in einem Satz, was du tust. Sag mir am Ende, ob ich Codex neu starten muss und wie ich den Skill aufrufe.</pre>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="tab-claude" role="tabpanel" aria-labelledby="t-claude" hidden>
+      <h3>Weg B: Claude mit angeschlossenem Bilddienst</h3>
+      <p>In Claude brauchst du zwei Dinge: den Skill und einen Bilddienst, den Claude für dich bedient.</p>
+      <ol class="steps">
+        <li><strong>Bilddienst anschließen:</strong> Richte einen Bildgenerator ein, den Claude ansteuern kann (eigener Skill mit API-Key oder ein MCP-Server). Das ist nur einmal nötig.</li>
+        <li><strong>Skill installieren:</strong> Öffne die Claude-Desktop-App, wähle „Code“ und deinen Projektordner, dann den Installationsauftrag unten.</li>
+        <li><strong>Los geht’s:</strong> Weiter mit dem <a href="#startprompt">Startprompt</a> in der Claude-Fassung.</li>
+      </ol>
+      <div class="copybox">
+        <div class="copybox-head"><strong>Installationsauftrag für Claude</strong><button class="copy-btn">Kopieren</button></div>
+<pre>Installiere mir bitte den kostenlosen Skill „ian-xiaohei-illustrations“ aus dem GitHub-Repository https://github.com/helloianneo/ian-xiaohei-illustrations.
+
+Benötigt wird nur der Unterordner „ian-xiaohei-illustrations“ (mit der Datei SKILL.md sowie den Ordnern „references“ und „assets“). Kopiere genau diesen Unterordner in meinen persönlichen Skill-Ordner für Claude, damit der Skill in jedem Projekt verfügbar ist. Falls es auf diesem Rechner einen festen Ort für Skills gibt, nutze ihn.
+
+Wichtig: Führe nichts aus dem Repository aus, kopiere nur die Dateien. Erkläre vor jedem Schritt in einem Satz, was du tust. Lies anschließend die SKILL.md und fasse in drei Sätzen zusammen, was der Skill kann und welches Bildwerkzeug er erwartet.</pre>
+      </div>
+      <div class="callout">
+        <div class="ico">💡</div>
+        <div><p>Der letzte Satz hat einen Grund: Der Skill erwartet das Bildwerkzeug von Codex. Claude soll offen sagen, dass es dieses nicht hat. Im Startprompt ersetzen wir es durch deinen Bilddienst.</p></div>
+      </div>
+    </section>
+
+    <h2 id="startprompt">Der Startprompt auf Deutsch</h2>
+    <p>Jetzt der entscheidende Teil. Der Prompt legt fest, was die KI ansehen soll, für wen die Skizzen sind und dass deutsch beschriftet wird. Außerdem verlangt er zuerst einen Plan, bevor Bilder entstehen. Das spart Zeit, Limit und Geld.</p>
+
+    <div class="copybox">
+      <div class="copybox-head"><strong>Startprompt für Codex</strong><button class="copy-btn">Kopieren</button></div>
+<pre>Nutze den Skill ian-xiaohei-illustrations. Zeichne mir, wie mein Projekt funktioniert.
+
+Sieh dir dafür den Ordner an, in dem wir gerade arbeiten. Finde heraus, was in diesem System passiert, in welcher Reihenfolge und welche Teile zusammenhängen. Lies keine Dateien mit Passwörtern oder Zugangsdaten (zum Beispiel .env) und übernimm keine solchen Inhalte in die Bilder.
+
+Erstelle daraus 4 handgezeichnete Skizzen im Stil des Skills (16:9, weißer Hintergrund, schwarze Zeichnung, wenige farbige Notizen). Zielgruppe: jemand ohne Technikwissen, der neu ins Team kommt.
+
+Wichtig: Der Skill ist für chinesische Texte gebaut. Ersetze überall chinesische Beschriftung durch DEUTSCHE Beschriftung. Kurze Wörter statt Sätze, höchstens 6 Beschriftungen pro Bild, korrekte Rechtschreibung.
+
+Zeig mir zuerst den Plan (welche 4 Bilder, was jedes zeigt) und warte auf mein Okay, bevor du Bilder erzeugst.</pre>
+    </div>
+
+    <div class="copybox">
+      <div class="copybox-head"><strong>Startprompt für Claude <em>(mit Bilddienst)</em></strong><button class="copy-btn">Kopieren</button></div>
+<pre>Nutze den Skill ian-xiaohei-illustrations. Zeichne mir, wie mein Projekt funktioniert.
+
+Sieh dir dafür den Ordner an, in dem wir gerade arbeiten. Finde heraus, was in diesem System passiert, in welcher Reihenfolge und welche Teile zusammenhängen. Lies keine Dateien mit Passwörtern oder Zugangsdaten (zum Beispiel .env) und übernimm keine solchen Inhalte in die Bilder.
+
+Erstelle daraus 4 handgezeichnete Skizzen im Stil des Skills (16:9, weißer Hintergrund, schwarze Zeichnung, wenige farbige Notizen). Zielgruppe: jemand ohne Technikwissen, der neu ins Team kommt.
+
+Wichtig: Der Skill ist für chinesische Texte gebaut. Ersetze überall chinesische Beschriftung durch DEUTSCHE Beschriftung. Kurze Wörter statt Sätze, höchstens 6 Beschriftungen pro Bild, korrekte Rechtschreibung.
+
+Bildwerkzeug: Das im Skill genannte Werkzeug „image_gen“ steht mir hier nicht zur Verfügung. Nutze stattdessen meinen angeschlossenen Bilddienst, Format 16:9, jedes Bild einzeln. Den Bildprompt aus dem Skill gibst du unverändert weiter (mit deutscher statt chinesischer Beschriftung).
+
+Zeig mir zuerst den Plan (welche 4 Bilder, was jedes zeigt) und nenne die geschätzten Kosten. Warte auf mein Okay, bevor du Bilder erzeugst.</pre>
+    </div>
+
+    <p>Passt der Plan, antworte mit „Okay, leg los“. Gefällt dir eine Skizze nicht, sag konkret, was stört: „Zu viel Text“, „Das Wort links ist falsch geschrieben“ oder „Die Reihenfolge stimmt nicht“. Dann zeichnet die KI neu.</p>
+
+    <h2 id="einsatz">Wofür du die Skizze nutzt</h2>
+    <ul class="icons">
+      <li><span>🧑‍💼</span><span><strong>Neue Leute einarbeiten:</strong> Eine Skizze erklärt in einer Minute, wofür ein Dokument Seiten braucht.</span></li>
+      <li><span>🔧</span><span><strong>Selbst den Überblick behalten:</strong> Nach jedem größeren Umbau eine frische Skizze zeichnen lassen.</span></li>
+      <li><span>🤝</span><span><strong>Kunden und Partnern zeigen,</strong> was hinter einem Angebot steckt (vorher auf interne Details prüfen).</span></li>
+      <li><span>🗂️</span><span><strong>Skill- oder Automatisierungsordner erklären:</strong> Was läuft wann, was löst was aus?</span></li>
+      <li><span>📝</span><span><strong>Artikel oder Newsletter bebildern,</strong> der ursprüngliche Zweck des Skills.</span></li>
+    </ul>
+    <p>Gleichzeitig ist die Skizze ein ehrlicher Test: Erkennst du dein System nicht wieder, hat die KI etwas anderes gebaut, als du dachtest. Genau das willst du wissen.</p>
+
+    <h2 id="stolperfallen">Die 6 Stolperfallen</h2>
+    <ol class="steps">
+      <li><strong>Chinesische Beschriftung.</strong> Ohne Hinweis beschriftet der Skill auf Chinesisch. Der Satz zur deutschen Beschriftung ist Pflicht. Bleibt doch etwas übrig: „Beschrifte neu, nur Deutsch.“</li>
+      <li><strong>Rechtschreibfehler im Bild.</strong> Bildmodelle verschreiben sich, gerade bei Umlauten. Wenige, kurze Beschriftungen helfen. Prüfe jedes Wort, bevor du die Skizze weitergibst.</li>
+      <li><strong>Die Skizze ist eine Deutung.</strong> Sie zeigt, wie die KI dein Projekt verstanden hat. Gleiche die Abfolge mit der Realität ab, bevor andere sich darauf verlassen.</li>
+      <li><strong>Sensible Daten im Ordner.</strong> Was im Ordner liegt, wird gelesen und an den Anbieter übertragen. Zugangsdaten, Kundenlisten und Verträge gehören nicht hinein. Wähle im Zweifel einen Unterordner.</li>
+      <li><strong>Limit oder Kosten unterschätzt.</strong> Bilder zählen stark aufs Nutzungslimit bzw. kosten pro Stück. Deshalb erst der Plan, und mit 4 Bildern starten, nicht mit 12.</li>
+      <li><strong>Zu viel auf einem Bild.</strong> Wirkt die Skizze überladen, war der Auftrag zu groß. Lieber ein Bild pro Teilbereich („Zeichne nur, wie eine neue Anfrage durchs System läuft“).</li>
+    </ol>
+
+    <h2 id="faq">Häufige Fragen</h2>
+    <details>
+      <summary>Kostet der Skill etwas?</summary>
+      <div><p>Nein, er ist kostenlos und steht unter MIT-Lizenz. Kosten entstehen nur für die Bilder: in Codex über dein Nutzungslimit, bei einem externen Bilddienst pro Bild.</p></div>
+    </details>
+    <details>
+      <summary>Geht es auch ganz ohne Bild-KI?</summary>
+      <div><p>Für den Plan ja. Ergänze im Startprompt: „Erzeuge noch keine Bilder, liefere nur die Bildliste mit Titel, Inhalt und Beschriftung.“ So bekommst du die Skizzenplanung als Text und kannst sie später zeichnen lassen.</p></div>
+    </details>
+    <details>
+      <summary>Funktioniert das mit jedem Bilddienst?</summary>
+      <div><p>Grundsätzlich ja, solange deine KI ihn ansteuern kann. Der Skill liefert den Bildprompt, das Modell malt. Die Qualität hängt vom Modell ab, ein Test mit zwei, drei Bildern lohnt sich.</p></div>
+    </details>
+    <details>
+      <summary>Warum sehen meine Bilder anders aus als die Beispiele?</summary>
+      <div><p>Projekt, Bildmodell und Zufall spielen zusammen. Der Skill entwickelt für jedes Bild eine eigene Idee statt Vorlagen zu kopieren. Lass unpassende Skizzen einfach neu zeichnen.</p></div>
+    </details>
+    <details>
+      <summary>Keine Zeit, das selbst einzurichten?</summary>
+      <div><p>Verständlich. Wir richten den Skill gern für dich und dein Team ein und passen die Prompts an deine Projekte an. <a href="#kontakt">Sprich uns an.</a></p></div>
+    </details>
+
+    <div class="cta" id="kontakt">
+      <h2>Und jetzt du</h2>
+      <p>Nimm das Projekt, bei dem du am wenigsten weißt, wie es eigentlich läuft. Skill einrichten, Plan ansehen, vier Skizzen zeichnen lassen. Erkennst du dein System wieder, hast du es verstanden. Wenn nicht, weißt du jetzt, wo du nachhaken musst.</p>
+      <a class="btn" href="mailto:info@example.com">Kontakt aufnehmen</a>
+    </div>
+  </article>
+</main>
+
+<footer class="site">
+  <div class="header-inner">
+    <span>© <span id="year"></span> PWW Consult</span>
+    <span><a href="#">Impressum</a><a href="#">Datenschutz</a></span>
+  </div>
+</footer>
+
+<script>
+  // Theme toggle
+  document.getElementById("themeToggle").addEventListener("click", function () {
+    var root = document.documentElement;
+    var next = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    localStorage.setItem("theme", next);
+  });
+
+  // Copy buttons
+  var copyIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+  var checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  document.querySelectorAll(".copy-btn").forEach(function (btn) {
+    btn.innerHTML = copyIcon + "Kopieren";
+    btn.addEventListener("click", function () {
+      var text = btn.closest(".copybox").querySelector("pre").innerText;
+      var done = function () {
+        btn.classList.add("done");
+        btn.innerHTML = checkIcon + "Kopiert";
+        setTimeout(function () { btn.classList.remove("done"); btn.innerHTML = copyIcon + "Kopieren"; }, 2000);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done);
+      } else {
+        var ta = document.createElement("textarea");
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); ta.remove(); done();
+      }
+    });
+  });
+
+  // Tabs
+  var tabs = document.querySelectorAll('[role="tab"]');
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute("aria-selected", on);
+        document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+      });
+    });
+  });
+
+  // Header border + reading progress
+  var header = document.getElementById("siteHeader");
+  var bar = document.getElementById("progress");
+  function onScroll() {
+    header.classList.toggle("scrolled", scrollY > 8);
+    var h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.width = (h > 0 ? (scrollY / h) * 100 : 0) + "%";
+  }
+  addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
